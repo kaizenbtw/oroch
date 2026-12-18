@@ -1,21 +1,8 @@
-name: Build EXE + APK
+name: Build APK
 on:
   push:
   workflow_dispatch:
 jobs:
-  windows-exe:
-    runs-on: windows-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install pygame-ce pyinstaller
-      - run: pyinstaller --onefile --windowed --name Orochimaru main.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Orochimaru-windows-exe
-          path: dist/Orochimaru.exe
   android-apk:
     runs-on: ubuntu-22.04
     steps:
@@ -31,8 +18,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y git zip unzip autoconf automake libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev cmake libffi-dev libssl-dev build-essential ccache
+      - name: Preparar SDK de Android
+        run: |
+          SDKM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          yes | $SDKM --licenses > /dev/null || true
+          $SDKM "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+          echo "ANDROIDSDK=$ANDROID_HOME" >> $GITHUB_ENV
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> $GITHUB_ENV
       - name: Instalar buildozer
-        run: pip install --upgrade buildozer "cython<3" virtualenv setuptools
+        run: pip install --upgrade "cython<3" virtualenv setuptools git+https://github.com/kivy/buildozer.git
       - name: Compilar APK
         run: buildozer -v android debug
       - uses: actions/upload-artifact@v4
