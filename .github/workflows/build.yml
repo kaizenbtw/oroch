@@ -1,0 +1,26 @@
+name: Build EXE + APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  windows-exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pygame-ce pyinstaller
+      - run: pyinstaller --onefile --windowed --name Orochimaru main.py
+      - uses: actions/upload-artifact@v4
+        with: { name: Orochimaru-windows-exe, path: dist/Orochimaru.exe }
+  android-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ArtemSBulgakov/buildozer-action@v1
+        id: buildozer
+        with:
+          command: buildozer android debug
+          buildozer_version: stable
+      - uses: actions/upload-artifact@v4
+        with: { name: Orochimaru-android-apk, path: ${{ steps.buildozer.outputs.filename }} }
