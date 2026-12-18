@@ -23,8 +23,10 @@ jobs:
           SDKM=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
           yes | $SDKM --licenses > /dev/null || true
           $SDKM "platform-tools" "platforms;android-33" "build-tools;33.0.2"
+          sed -i "/^\[app\]/a android.sdk_path = $ANDROID_HOME\nandroid.skip_update = True" buildozer.spec
           echo "ANDROIDSDK=$ANDROID_HOME" >> $GITHUB_ENV
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> $GITHUB_ENV
+          grep -n "sdk_path\|skip_update" buildozer.spec
       - name: Instalar buildozer
         run: pip install --upgrade "cython<3" virtualenv setuptools git+https://github.com/kivy/buildozer.git
       - name: Compilar APK
